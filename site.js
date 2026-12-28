@@ -71,8 +71,13 @@ if(pc){
   h+=ab.length?ab.map(function(c){var bts=(c.boleto?lk(c.boleto,'btn btn-rosa btn-g','Baixar boleto',ex):'')+notaBt(c.nota,ex);
    return '<article class="pc-card'+(c.situacao==='Vencido'?' venc':'')+(c===prox?' prox':'')+'">'+(c===prox?'<p class="pc-prox">Próximo vencimento</p>':'')+'<div class="pc-linha"><span class="pc-sit">'+esc(c.situacao)+'</span><span class="pc-data">Vence em '+dt(c.venc)+'</span></div><p class="pc-valor">'+brl(c.valor)+'</p>'+(c.desc?'<p class="pc-desc">'+esc(c.desc)+'</p>':'')+
    (bts?'<div class="pc-bts">'+bts+'</div>':'')+(c.fatura?lk(c.fatura,'pc-link','Pagar com Pix ou ver a fatura',ex):'')+'</article>';}).join(''):'<p class="pc-vazio">Nenhum boleto em aberto. Tudo em dia.</p>';
-  pg=pg.sort(function(a,b){return a.venc<b.venc?1:-1;});
-  if(pg.length){h+='<h2 class="pc-tit">Pagos nos últimos 3 meses</h2>'+pg.map(function(c){return '<article class="pc-card pc-pago-c"><div class="pc-linha"><span class="pc-sit pc-ok-sit">Pago</span><span class="pc-data">Venceu em '+dt(c.venc)+'</span></div><p class="pc-valor pc-valor-p">'+brl(c.valor)+'</p>'+(c.desc?'<p class="pc-desc">'+esc(c.desc)+'</p>':'')+'<div class="pc-bts">'+(c.nota&&c.nota.pdf?lk(c.nota.pdf,'btn btn-linha btn-g','Baixar nota',ex):'<span class="pc-emissao">Nota em emissão</span>')+(c.fatura?lk(c.fatura,'btn btn-cinza btn-g','Ver comprovante',ex):'')+'</div></article>';}).join('');}
+  var hj=new Date(),mA=hj.getFullYear()*12+hj.getMonth();
+  var mi=function(v){var p=String(v||'').split('-');return Number(p[0])*12+Number(p[1])-1;};
+  var reg=d.cobrancas.filter(function(c){var m=mi(c.venc);return (m>=mA-3&&m<mA)||(m===mA&&!c.aberto);}).sort(function(a,b){return a.venc<b.venc?1:-1;});
+  h+='<h2 class="pc-tit">Registro dos últimos 3 meses</h2>'+(reg.length?reg.map(function(c){var ok=!c.aberto,vn=c.situacao==='Vencido';
+   var bts=ok?((c.nota&&c.nota.pdf?lk(c.nota.pdf,'btn btn-linha btn-g','Baixar nota',ex):'<span class="pc-emissao">Nota em emissão</span>')+(c.fatura?lk(c.fatura,'btn btn-cinza btn-g','Ver comprovante',ex):''))
+    :((c.boleto?lk(c.boleto,'btn btn-rosa btn-g','Baixar boleto',ex):'')+notaBt(c.nota,ex));
+   return '<article class="pc-card'+(ok?' pc-pago-c':(vn?' venc':''))+'"><div class="pc-linha"><span class="pc-sit'+(ok?' pc-ok-sit':'')+'">'+esc(c.situacao)+'</span><span class="pc-data">'+(ok||vn?'Venceu em ':'Vence em ')+dt(c.venc)+'</span></div><p class="pc-valor'+(ok?' pc-valor-p':'')+'">'+brl(c.valor)+'</p>'+(c.desc?'<p class="pc-desc">'+esc(c.desc)+'</p>':'')+(bts?'<div class="pc-bts">'+bts+'</div>':'')+'</article>';}).join(''):'<p class="pc-vazio">Ainda não há cobranças dos três meses anteriores.</p>');
   if(d.notas.length){h+='<h2 class="pc-tit">Outras notas</h2>'+d.notas.map(function(n){return '<article class="pc-card pc-nota"><div><p class="pc-nnum">Nota '+esc(n.num)+'</p><p class="pc-data">'+dt(n.data)+' · '+brl(n.valor)+'</p></div>'+lk(n.pdf,'btn btn-linha','Baixar nota',ex)+'</article>';}).join('');}
   h+='<p class="pc-obs">Nota de venda de peças e equipamentos: peça pelo WhatsApp.</p>';
   pn.innerHTML=h;$('[data-nome]').textContent=d.nome;$('[data-area]').hidden=false;
